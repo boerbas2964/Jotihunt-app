@@ -3,11 +3,6 @@
 Prototype (nepdata) van de Jotihunt-app voor Scouting Gustaaf Adolf Groep ’t Harde.
 Een website die werkt op telefoon en computer. Alleen `index.html`, geen installatie nodig.
 
-## Wat zit erin
-- Kaart met uitklapbare kaarten per gebied, lagen en route naar HQ
-- Hints, gebieden, vossenstatus en chat
-- HQ-menu (drie streepjes linksboven): opgeloste hint invullen, vossenstatus bewerken, Happy Hour aangeven
-- Happy Hour: de app kleurt goud met een grote melding
 
 ## Bekijken
 Dubbelklik op `index.html`.
