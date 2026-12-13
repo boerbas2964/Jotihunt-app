@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Jotihunt-app – Gustaaf Adolf Groep ’t Harde</title>
+<meta name="claude:search" content="Klikbaar prototype van de Jotihunt-app voor Scouting Gustaaf Adolf Groep ’t Harde (Oostloo). Hoofdkwartier plaatst hints met coördinaten, hunters delen locatie, kiezen een vossengebied, zien een vosvoorspelling, deelnemende groepen en de snelste route terug naar HQ. Grijs, zwart en oranje, met nepdata.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#E4E4E2;--surf:#F6F6F4;--ink:#111;--mute:#5E5E5A;--hd:#111;--or:#F26A1B;--line:#C8C8C4;--map:#DADAD6;--road:#F6F6F4;--zone:#8A8A85;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0B0B;--surf:#1A1A1A;--ink:#EDEDEB;--mute:#9A9A95;--hd:#000;--line:#333;--map:#232323;--road:#3A3A3A;--zone:#777}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;display:flex;justify-content:center;align-items:center}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#app{width:100%;max-width:430px;height:100%;max-height:880px;background:var(--surf);display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media (min-width:500px){#app{border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.2);height:min(880px,96%)}}
+header{background:var(--hd);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:3px solid var(--or)}
+header h1{font-size:16px;letter-spacing:.01em}.sub{font-size:12px;color:#B5B5B0}
+.seg{display:flex;border:1px solid #555}
+.seg button{border:0;background:none;color:#fff;padding:6px 12px;font-weight:600;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--or);color:#111}
+.note{background:#2B2B2B;color:#D8D8D4;font-size:12px;padding:4px 14px}
+main{flex:1;overflow:auto;position:relative}
+nav{display:flex;border-top:1px solid var(--line);background:var(--surf)}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:500}
+nav button[aria-current=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--or)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter;flex:none}
+.pad{padding:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--surf);padding:5px 11px;font-size:13px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.map{width:100%;display:block;background:var(--map)}
+.sheet{position:sticky;margin:0 10px 10px;bottom:10px;background:var(--surf);border:1px solid var(--ink);border-left:5px solid var(--or);padding:10px 12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:var(--surf);padding:8px 14px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--ink);padding:8px 12px;font-weight:600;background:var(--ink);color:var(--surf);font-size:13px;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.or{background:var(--or);border-color:var(--or);color:#111}
+.btn svg.i{width:16px;height:16px}
+.card{border:1px solid var(--line);border-left:4px solid var(--zone);padding:11px 12px;margin-bottom:10px;background:var(--surf)}
+.card.on{border-left-color:var(--or)}
+.card h3{font-size:15px}.acc{padding:0}.ah{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:none;border:0;text-align:left}.ab{padding:0 12px 10px}
+.mute{color:var(--mute);font-size:13px}.mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;background:var(--ink);color:var(--surf);vertical-align:middle}
+.dot{display:inline-block;width:9px;height:9px;margin-right:5px;background:var(--mute)}.dot.on{background:var(--or)}
+label{display:block;font-size:13px;font-weight:600;margin:8px 0 3px}
+select,input[type=text],input.f{width:100%;padding:9px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;border-radius:0}
+.two{display:flex;gap:8px}
+.msgs{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.m{max-width:86%;padding:8px 11px;background:var(--bg);font-size:14px;border-left:3px solid var(--zone)}
+.m small{display:block;color:var(--mute);font-size:12px}
+.m.me{align-self:flex-end;background:var(--ink);color:var(--surf);border-left-color:var(--or)}.m.me small{color:#bbb}
+.m.wa{border-left-color:var(--or)}
+.toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--or);color:#111;padding:8px 14px;font-size:14px;font-weight:600;z-index:5;max-width:92%;text-align:center}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sw button.t{width:48px;height:26px;border:1px solid var(--ink);background:var(--bg);position:relative;flex:none;padding:0}
+.sw button.t::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--ink);transition:transform .15s}
+.sw button.t[aria-checked=true]{background:var(--or)}.sw button.t[aria-checked=true]::after{transform:translateX(22px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.burger{border:1px solid #555;background:none;color:#fff;padding:5px;display:flex}.burger[hidden]{display:none}
+.hhb{background:#F5C542;color:#111;padding:10px 14px;text-align:center;border-bottom:3px solid #111}.hhb[hidden]{display:none}.hhb .big{font-size:22px;font-weight:700;line-height:1.15}.hhb .small{font-size:13px;font-weight:600;margin-top:2px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:20}
+.dr{position:absolute;top:0;bottom:0;left:0;width:80%;max-width:320px;background:var(--surf);z-index:21;border-right:3px solid var(--or);display:flex;flex-direction:column}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--hd);color:#fff}
+.di{display:flex;gap:10px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 14px;text-align:left;font-weight:600;font-size:15px}
+.di.on{box-shadow:inset 4px 0 0 var(--or)}
+#app.hh{--surf:#FFF4CC;--bg:#F1DC8A;--line:#D3B754;--map:#EBD890;--road:#FFF4CC;--or:#C98A00;--hd:#3A2B00;--ink:#1d1600;--mute:#6B5A1E;--zone:#9A8334}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div style="display:flex;align-items:center;gap:10px"><button id="burger" class="burger" aria-label="HQ-menu openen" hidden></button><div><h1>Gustaaf Adolf Groep ’t Harde</h1><div class="sub" id="who"></div></div></div>
+  <div class="seg" role="group" aria-label="Rol"><button id="rHq" aria-pressed="false">HQ</button><button id="rHu" aria-pressed="true">Hunter</button></div>
+</header>
+<div class="note">Prototype met nepdata. Er wordt niets echt verstuurd.</div>
+<div id="hhb" class="hhb" role="status" hidden></div>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="drawer"></div>
+</div>
+<script>
+const IC={map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',pin:'M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10zM10 11h4',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',chat:'M4 5h16v11H9l-5 4z',route:'M6 20v-9a3 3 0 0 1 3-3h6M13 4l3 4-3 4M4 20h4',nav:'M12 3l7 17-7-4-7 4z',down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',menu:'M4 7h16M4 12h16M4 17h16',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const AREAS=[
+{id:'A',n:'Alpha',p:'20,30 150,22 160,150 30,160',fox:1,vis:[[40,60],[70,95]],nxt:[110,125],eta:'ca. 14 min',road:'N302'},
+{id:'B',n:'Bravo',p:'185,22 340,30 332,140 190,136',fox:0,vis:[[210,50],[260,80],[300,70]],nxt:[310,110],eta:'ca. 9 min',road:'Hoofdstraat'},
+{id:'C',n:'Charlie',p:'20,172 128,168 134,292 28,296',fox:1,vis:[[45,200],[60,250]],nxt:[95,265],eta:'ca. 18 min',road:'N309'},
+{id:'D',n:'Delta',p:'165,168 340,172 336,284 170,282',fox:1,vis:[[200,200],[240,230],[280,215]],nxt:[300,250],eta:'ca. 11 min',road:'Veluweweg'},
+{id:'E',n:'Echo',p:'30,316 160,312 152,402 36,398',fox:0,vis:[[55,345],[100,380]],nxt:[130,360],eta:'ca. 7 min',road:'Bosweg'},
+{id:'F',n:'Foxtrot',p:'188,312 338,306 332,400 194,404',fox:1,vis:[[215,335],[250,370]],nxt:[300,380],eta:'ca. 16 min',road:'N305'}];
+const HQ={x:176,y:206};
+const ll=(x,y)=>[(52.41+(HQ.y-y)*0.00045).toFixed(5),(5.885+(x-HQ.x)*0.0009).toFixed(5)];
+const GR=Array.from({length:26},(_,i)=>[40+((i*97)%280),40+((i*151)%340)]);
+let S={role:'hunter',tab:'map',scale:'regio',route:false,menu:false,hh:{start:'17:00',end:'18:00',set:false},st:{A:'Actief',B:'Gevonden',C:'Actief',D:'Actief',E:'Gevonden',F:'Actief'},open:{all:true},ml:Object.fromEntries(['all','A','B','C','D','E','F'].map(k=>[k,{hunters:true,hints:true,pred:true,groups:false}])),layers:{hunters:true,hints:true,pred:true,groups:false},focus:'A',mine:'A',share:true,chan:'hints',sel:null,toast:'',
+hints:[{id:1,a:'A',t:'Zoek bij het witte gebouw naast de brug',x:70,y:95,time:'10:05',by:'Lotte'},{id:2,a:'D',t:'Vos staat nabij de fietsenstalling',x:240,y:230,time:'10:40',by:'Bas'},{id:3,a:'F',t:'Hoek van het sportveld, achter de bomen',x:250,y:370,time:'11:10',by:'Lotte'}],
+hunters:[{n:'Daan',a:'A',x:85,y:80},{n:'Sanne',a:'A',x:120,y:130},{n:'Milan',a:'D',x:220,y:215},{n:'Eva',a:'F',x:240,y:345},{n:'Jij',a:'A',x:60,y:110,me:1}],
+msgs:{hints:[{w:'Lotte (HQ)',t:'Hint Alpha opgelost: zie pin op de kaart.'},{w:'Bas (HQ)',t:'Delta is net verplaatst, let op.'}],
+algemeen:[{w:'Eva',t:'Wie heeft nog een powerbank?'},{w:'Gedeeld vanuit WhatsApp',t:'Daan: Ik zie een auto met een oranje vlag bij Alpha',wa:1}]}};
+const $=s=>document.querySelector(s),area=id=>AREAS.find(a=>a.id===id);
+const STAT=['Actief','Onderweg','Hint opgelost','Gevonden'];let HHs=false;
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const hhActive=()=>{if(!S.hh.set)return false;const d=new Date(),n=d.getHours()*60+d.getMinutes(),a=mins(S.hh.start),b=mins(S.hh.end);return a<=b?(n>=a&&n<b):(n>=a||n<b)};
+function toast(t){S.toast=t;render();setTimeout(()=>{S.toast='';render()},2200)}
+function map(id){id=id||'all';const g=S.scale==='gld'&&id==='all',sc=g?.55:1,L=S.ml[id],fid=id==='all'?S.focus:id;let vb='0 0 360 420',bb=[0,0,360,420];if(id!=='all'){const ps=area(id).p.split(' ').map(q=>q.split(',').map(Number)),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x0=Math.min(...xs)-15,y0=Math.min(...ys)-15,w=Math.max(...xs)-x0+15,h=Math.max(...ys)-y0+15;vb=x0+' '+y0+' '+w+' '+h;bb=[x0,y0,x0+w,y0+h]}
+ let o=`<svg class="map" viewBox="${vb}" role="img" aria-label="Kaart met vossengebieden, hunters en hints"><g fill="none" stroke="var(--line)"><path d="M0 60L90 40L180 70L270 45L360 50M0 210L100 190L190 220L360 190M0 350L110 320L200 360L360 330"/></g>
+ <g fill="none" stroke="var(--road)" stroke-width="6"><path d="M0 155L360 155M176 0V420M0 295L360 295"/></g>
+ <g transform="${g?'translate(81 95) scale(.55)':''}">`;
+ AREAS.forEach(a=>{const f=fid===a.id,c=a.p.split(' ')[0].split(',');o+=`<polygon points="${a.p}" fill="${f?'#F26A1B':'#8A8A85'}" fill-opacity="${f?.22:.1}" stroke="${f?'#F26A1B':'var(--zone)'}" stroke-width="${(f?3:1.5)/sc}" ${f?'':'stroke-dasharray="6 4"'}/><text x="${+c[0]+8}" y="${+c[1]+20}" font-size="${14/sc}" font-weight="700" fill="${f?'#F26A1B':'var(--mute)'}">${a.n}</text>`});
+ if(L.pred)AREAS.filter(a=>fid===a.id).forEach(a=>{const v=a.vis,l=v[v.length-1];
+  o+=`<polyline points="${v.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#F26A1B" stroke-width="${3/sc}"/>`+v.map(p=>`<rect x="${p[0]-4}" y="${p[1]-4}" width="8" height="8" fill="#F26A1B"/>`).join('')+
+  `<line x1="${l[0]}" y1="${l[1]}" x2="${a.nxt[0]}" y2="${a.nxt[1]}" stroke="#F26A1B" stroke-width="${3/sc}" stroke-dasharray="6 5"/><circle cx="${a.nxt[0]}" cy="${a.nxt[1]}" r="17" fill="#F26A1B" fill-opacity=".15" stroke="#F26A1B" stroke-dasharray="3 3"/><text x="${a.nxt[0]}" y="${a.nxt[1]+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#F26A1B">V</text>`});
+ if(S.route&&id==='all'&&!g){o+=`<polyline points="60,110 60,155 176,155 176,206" fill="none" stroke="#111" stroke-width="7" stroke-linejoin="miter"/><polyline points="60,110 60,155 176,155 176,206" fill="none" stroke="#F26A1B" stroke-width="3.5"/>`}
+ if(L.hints)S.hints.filter(h=>id==='all'||h.a===id).forEach(h=>{o+=`<g tabindex="0" role="button" aria-label="Hint ${area(h.a).n}" data-hint="${h.id}" style="cursor:pointer"><path d="M${h.x} ${h.y}l-8-16h16z" fill="${S.sel===h.id?'#F26A1B':'#111'}" stroke="#fff" stroke-width="1.5"/><rect x="${h.x-6}" y="${h.y-30}" width="12" height="12" fill="${S.sel===h.id?'#F26A1B':'#111'}" stroke="#fff" stroke-width="1.5"/></g>`});
+ if(L.hunters)S.hunters.filter(h=>(!h.me||S.share)&&(id==='all'||h.a===id)).forEach(h=>{o+=`<circle cx="${h.x}" cy="${h.y}" r="${h.me?9:8}" fill="${h.me?'#F26A1B':'#444'}" stroke="#fff" stroke-width="2"/><text x="${h.x}" y="${h.y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${h.n[0]}</text>`});
+ if(L.groups||g)GR.filter(p=>id==='all'||(p[0]>bb[0]&&p[0]<bb[2]&&p[1]>bb[1]&&p[1]<bb[3])).forEach(p=>o+=`<rect x="${p[0]-4}" y="${p[1]-4}" width="8" height="8" fill="none" stroke="var(--ink)" stroke-width="${2/sc}"/>`);
+ o+=`<rect x="${HQ.x-12}" y="${HQ.y-11}" width="24" height="22" fill="#111" stroke="#F26A1B" stroke-width="2"/><text x="${HQ.x}" y="${HQ.y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">HQ</text></g></svg>`;
+ return o}
+function hintCard(h){const a=area(h.a),[la,lo]=ll(h.x,h.y);
+ return `<div class="card"><h3><span class="tag">${a.n}</span> ${h.t}</h3><div class="mute">${h.time} · door ${h.by}</div><div class="mono">${la}, ${lo}</div>
+ <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}">${ic('nav')}Route in Google Maps</a>
+ <a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Hint '+a.n+': '+h.t+' https://www.google.com/maps?q='+la+','+lo)}">Deel via WhatsApp</a></div></div>`}
+const V={
+map(){const h=S.hints.find(x=>x.id===S.sel),[hla,hlo]=ll(HQ.x,HQ.y),hq=S.role==='hq',lay=[['hunters','Hunters'],['hints','Hints'],['pred','Voorspelling'],['groups','Groepen']];
+ const body=(id,L)=>{const a=id==='all'?null:area(id);
+  let o=`<div class="ab"><div class="chips" role="group" aria-label="Lagen">${lay.map(l=>`<button class="chip" data-ml="${id}|${l[0]}" aria-pressed="${L[l[0]]}">${l[1]}</button>`).join('')}</div>`;
+  if(!a)o+=`<div class="chips" role="group" aria-label="Schaal"><button class="chip" data-scale="regio" aria-pressed="${S.scale==='regio'}">Regio ’t Harde</button><button class="chip" data-scale="gld" aria-pressed="${S.scale==='gld'}">Heel Gelderland</button></div><div class="chips" role="group" aria-label="Vos per gebied">${AREAS.map(x=>`<button class="chip" data-focus="${x.id}" aria-pressed="${S.focus===x.id}">${x.n}</button>`).join('')}</div>`;
+  o+=`</div>${map(id)}`;
+  if(a)o+=`<div class="ab" style="padding-top:8px"><div class="mute"><span class="dot ${S.st[a.id]!=='Gevonden'?'on':''}"></span>Vos: ${S.st[a.id]} · volgende plek via ${a.road}, ${a.eta}</div></div>`;
+  if(!hq&&!a)o+=`<div class="bar"><span>${S.route?'Snelste route naar HQ: 1,1 km, 14 min lopen':'Terug naar het hoofdkwartier?'}</span><button class="btn or" data-route>${ic('route')}${S.route?'Verberg':'Route naar HQ'}</button></div>`;
+  if(!hq)o+=`<div class="ab" style="padding-top:8px"><a class="btn ${a?'alt':''}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${hla},${hlo}&travelmode=walking">${ic('nav')}Route naar HQ in Google Maps</a></div>`;
+  if(!a&&(S.scale==='gld'||L.groups))o+=`<div class="ab mute">Vierkantjes zijn voorbeeldgroepen. De echte lijst komt uit de spelsite.</div>`;
+  return o};
+ const card=(id,t,sub)=>{const o=!!S.open[id];return `<section class="card acc ${o?'on':''}"><button class="ah" data-open="${id}" aria-expanded="${o}"><span><b>${t}</b> <span class="mute">${sub}</span></span>${ic(o?'up':'down')}</button>${o?body(id,S.ml[id]):''}</section>`};
+ return `<div class="pad">${card('all','Overzicht','Alle gebieden')}${AREAS.map(a=>card(a.id,a.n,'Gebied '+a.id)).join('')}</div>
+ ${h?`<div class="sheet"><b>Hint ${area(h.a).n}</b><div>${h.t}</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll(h.x,h.y).join(',')}">${ic('nav')}Route in Google Maps</a><button class="btn alt" data-close>Sluiten</button></div></div>`:''}`},
+hints(fm){let f='';
+ if(fm)f=`<div class="card on"><h3>Opgeloste hint invullen</h3><label for="fa">Gebied</label><select id="fa">${AREAS.map(a=>`<option value="${a.id}">${a.n}</option>`).join('')}</select>
+ <label for="ft">Wat moeten hunters weten?</label><input type="text" id="ft" placeholder="Bijvoorbeeld: vos zit bij de brug">
+ <div class="two"><div><label for="fla">Breedtegraad</label><input class="f mono" id="fla" value="52.40820"></div><div><label for="flo">Lengtegraad</label><input class="f mono" id="flo" value="5.88100"></div></div>
+ <div class="row"><button class="btn or" data-send>Stuur naar alle hunters</button></div></div>`;
+ return `<div class="pad">${f}<h2 style="font-size:17px;margin:4px 0 10px">Opgeloste hints</h2>${S.hints.slice().reverse().map(hintCard).join('')}</div>`},
+areas(){return `<div class="pad"><div class="card on sw"><div><h3>Mijn locatie delen</h3><div class="mute">Alleen tijdens Jotihunt. Na afloop wordt alles gewist.</div></div><button class="t" role="switch" aria-checked="${S.share}" aria-label="Locatie delen" data-share></button></div>
+ <p class="mute">${S.role==='hunter'?'Kies het gebied dat jij gaat hunten:':'Zo ziet HQ wie waar zit:'}</p>
+ ${AREAS.map(a=>{const hs=S.hunters.filter(h=>h.a===a.id&&(!h.me||S.share)),mine=S.mine===a.id&&S.role==='hunter';
+ return `<div class="card ${mine?'on':''}"><div class="sw"><h3>${a.n}</h3><span class="mute"><span class="dot ${S.st[a.id]!=='Gevonden'?'on':''}"></span>Vos: ${S.st[a.id]}</span></div>
+ <div class="mute">Hunters: ${hs.length?hs.map(h=>h.n).join(', '):'nog niemand'}</div>
+ <div class="mute">Voorspelling: via ${a.road}, ${a.eta} naar de volgende plek</div>
+ <div class="row">${S.role==='hunter'?`<button class="btn ${mine?'or':''}" data-mine="${a.id}">${mine?'Dit is mijn gebied':'Ik hunt hier'}</button>`:''}<button class="btn alt" data-show="${a.id}">Toon op kaart</button></div></div>`}).join('')}</div>`},
+hqhint(){return V.hints(true)},
+hqfox(){return `<div class="pad"><h2 style="font-size:17px;margin:0 0 4px">Vossenstatus bewerken</h2><p class="mute">Hunters zien een wijziging direct.</p>${AREAS.map(a=>`<div class="card ${S.st[a.id]!=='Gevonden'?'on':''}"><div class="sw"><h3>${a.n}</h3><span class="mute"><span class="dot ${S.st[a.id]!=='Gevonden'?'on':''}"></span>${S.st[a.id]}</span></div><div class="chips" style="margin:8px 0 0">${STAT.map(x=>`<button class="chip" data-st="${a.id}|${x}" aria-pressed="${S.st[a.id]===x}">${x}</button>`).join('')}</div></div>`).join('')}</div>`},
+hqhh(){return `<div class="pad"><h2 style="font-size:17px;margin:0 0 4px">Happy Hour</h2><p class="mute">Tijdens deze periode kleurt de app goud en zien alle hunters de melding.</p><div class="card on"><div class="two"><div><label for="hs">Van</label><input class="f" id="hs" type="time" value="${S.hh.start}"></div><div><label for="he">Tot</label><input class="f" id="he" type="time" value="${S.hh.end}"></div></div>
+ <div class="row"><button class="btn or" data-hhset>${S.hh.set?'Tijden bijwerken':'Happy Hour inplannen'}</button>${S.hh.set?'<button class="btn alt" data-hhoff>Annuleren</button>':''}<button class="btn alt" data-hhnow>Test: nu 2 minuten</button></div>
+ <p class="mute" style="margin:10px 0 0">${S.hh.set?(hhActive()?'Nu actief tot '+S.hh.end:'Ingepland: '+S.hh.start+' tot '+S.hh.end):'Geen Happy Hour ingepland.'}</p></div></div>`},
+chat(){const m=S.msgs[S.chan];return `<div class="pad"><div class="chips" role="group" aria-label="Kanaal">${[['hints','HQ-hints'],['algemeen','Algemeen']].map(c=>`<button class="chip" data-chan="${c[0]}" aria-pressed="${S.chan===c[0]}">${c[1]}</button>`).join('')}</div>
+ <div class="msgs">${m.map(x=>`<div class="m ${x.me?'me':''} ${x.wa?'wa':''}"><small>${x.w}</small>${x.t}</div>`).join('')}</div>
+ <div class="two"><input type="text" id="ci" aria-label="Bericht" placeholder="Typ een bericht"><button class="btn" data-say>Stuur</button></div>
+ <p class="mute" style="margin-top:12px">WhatsApp-berichten komen via de deelknop in deze chat. Automatisch meelezen kan WhatsApp niet.</p></div>`}};
+function render(){const y=$('#main').scrollTop;if(S.role!=='hq'){S.menu=false;if(['hqhint','hqfox','hqhh'].includes(S.tab))S.tab='map'}
+ $('#who').textContent=S.role==='hq'?'Hoofdkwartier · Oostloo, ’t Harde':'Hunter · Jij ('+area(S.mine).n+')';
+ $('#rHq').setAttribute('aria-pressed',S.role==='hq');$('#rHu').setAttribute('aria-pressed',S.role==='hunter');
+ $('#main').innerHTML=V[S.tab]()+(S.toast?`<div class="toast" role="status">${S.toast}</div>`:'');
+ $('#nav').innerHTML=[['map','map','Kaart'],['hints','pin','Hints'],['areas','grid','Gebieden'],['chat','chat','Chat']].map(t=>`<button data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="true"':''}>${ic(t[1])}${t[2]}</button>`).join('');
+ const act=hhActive();HHs=act;$('#app').classList.toggle('hh',act);const b=$('#hhb');b.hidden=!act;if(act)b.innerHTML=`<div class="big">Happy Hour: Dubbele punten, veel hunt plezier!</div><div class="small">Tot ${S.hh.end}</div>`;
+ const bg=$('#burger');bg.hidden=S.role!=='hq';bg.innerHTML=ic('menu');bg.setAttribute('aria-expanded',S.menu);
+ $('#drawer').innerHTML=S.menu&&S.role==='hq'?`<div class="scrim" data-menu="close"></div><aside class="dr" role="dialog" aria-label="HQ-menu"><div class="dh"><b>HQ-regelaars</b><button class="btn alt" data-menu="close" style="color:#fff;border-color:#777">Sluiten</button></div>${[['hqhint','Opgeloste hint invullen','pin'],['hqfox','Vossenstatus bewerken','grid'],['hqhh','Happy Hour aangeven','star']].map(i=>`<button class="di ${S.tab===i[0]?'on':''}" data-panel="${i[0]}">${ic(i[2])}${i[1]}</button>`).join('')}</aside>`:'';
+ $('#main').scrollTop=y}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-open],[data-ml],[data-layer],[data-focus],[data-hint],[data-close],[data-send],[data-share],[data-mine],[data-show],[data-chan],[data-say],[data-scale],[data-route],[data-menu],[data-panel],[data-st],[data-hhset],[data-hhoff],[data-hhnow],#burger,#rHq,#rHu');if(!t)return;const d=t.dataset;
+ if(t.id==='rHq'){S.role='hq';return render()}if(t.id==='rHu'){S.role='hunter';return render()}
+ if(t.id==='burger'){S.menu=!S.menu;return render()}
+ if(d.menu){S.menu=false;return render()}
+ if(d.panel){S.tab=d.panel;S.menu=false;return render()}
+ if(d.st){const[k,v]=d.st.split('|');S.st[k]=v;return toast('Vos '+area(k).n+': '+v)}
+ if('hhset' in d){S.hh={start:$('#hs').value||'17:00',end:$('#he').value||'18:00',set:true};S.msgs.hints.push({w:'HQ',t:'Happy Hour van '+S.hh.start+' tot '+S.hh.end+': dubbele punten!'});return toast('Happy Hour ingepland')}
+ if('hhoff' in d){S.hh.set=false;return toast('Happy Hour geannuleerd')}
+ if('hhnow' in d){const n=new Date(),m=n.getHours()*60+n.getMinutes();S.hh={start:hm(m),end:hm(m+2),set:true};return toast('Happy Hour gestart voor 2 minuten')}
+ if(d.tab)S.tab=d.tab;else if(d.open)S.open[d.open]=!S.open[d.open];else if(d.ml){const [k,l]=d.ml.split('|');S.ml[k][l]=!S.ml[k][l]}else if(d.focus)S.focus=d.focus;else if(d.scale)S.scale=d.scale;else if('route' in d)S.route=!S.route;
+ else if(d.hint)S.sel=+d.hint;else if('close' in d)S.sel=null;else if('share' in d)S.share=!S.share;
+ else if(d.mine){S.mine=d.mine;S.hunters.find(h=>h.me).a=d.mine;S.focus=d.mine;return toast('Je hunt nu in '+area(d.mine).n)}
+ else if(d.show){S.focus=d.show;S.open[d.show]=true;S.tab='map'}else if(d.chan)S.chan=d.chan;
+ else if('say' in d){const v=$('#ci').value.trim();if(!v)return;S.msgs[S.chan].push({w:'Jij',t:v,me:1})}
+ else if('send' in d){const tx=$('#ft').value.trim();if(!tx)return toast('Vul eerst een tekst in');const a=area($('#fa').value),c=a.p.split(' ')[0].split(',');
+  const h={id:Date.now(),a:a.id,t:tx,x:+c[0]+50+Math.random()*50|0,y:+c[1]+50+Math.random()*50|0,time:'12:00',by:'Lotte'};S.hints.push(h);S.msgs.hints.push({w:'Lotte (HQ)',t:'Nieuwe hint voor '+a.n+': '+tx});S.sel=h.id;S.tab='map';S.focus=a.id;return toast('Hint verstuurd. Hunters krijgen een pushmelding.')}
+ render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ci')document.querySelector('[data-say]').click();if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.hint)e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+render();setInterval(()=>{if(hhActive()!==HHs)render()},15000);
+</script>
+</body>
+</html>
